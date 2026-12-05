@@ -52,31 +52,20 @@ https://samuelindrabastian\.my\.id,https://www\.samuelindrabastian\.my\.id,https
 
 1. Import → **Root Directory** = `frontend/`. Next.js auto-detected.
 2. Env:
-   - `NEXT_PUBLIC_BACKEND_URL` = the backend URL from step 1 (no trailing slash).
    - `NEXT_PUBLIC_SITE_URL` = the **final public domain**, e.g. `https://www.samuelindrabastian.my.id`
      (used by `sitemap.xml`, `robots.txt`, and canonical/OG metadata).
-3. Deploy.
+3. Deploy independently; no backend or Appwrite credentials are needed. Remove the obsolete `NEXT_PUBLIC_BACKEND_URL` from the frontend Vercel project settings.
 
 ---
 
 ## Data flow
 
 ```
-Browser → frontend/ (Vercel) ──server-side──▶ backend Go (Vercel) ──▶ Appwrite (DB + storage)
+Browser → frontend/ (Vercel) ── local editorial and research content
 Browser → admin/   (Vercel) ──server-side──▶ backend Go (Vercel) ──▶ Appwrite
 ```
 
-API requests to Go are made **server-side** by the Next.js apps. The browser
-can also load publicly available project images from their stored origins.
-Appwrite credentials and admin JWT signing keys remain on the Go server.
-
-Public endpoints used by the frontend:
-
-| Method | Path | Auth |
-|--------|------|------|
-| GET | `/api/projects` | public |
-| POST | `/api/contact-messages` | public |
-| GET | `/api/health` | public |
+Only the admin application calls Go server-side. The public frontend uses local content and direct contact links. Existing Go public endpoints remain available for independent clients. Appwrite credentials and JWT keys stay on the Go server.
 
 ---
 
@@ -85,14 +74,14 @@ Public endpoints used by the frontend:
 - [ ] `https://<backend>.vercel.app/api/health` → `{"ok":true,"service":"portfolio-backend"}`
 - [ ] `https://<backend>.vercel.app/api/projects` → HTTP 200, non-empty `items`
       (proves Appwrite env + network are correct).
-- [ ] Frontend `/api/projects` (same-origin) returns the same items (proxy works).
-- [ ] Frontend `/projects` renders project cards; `/contact` submits successfully.
+- [ ] Frontend `/projects` renders local research content and `/contact` opens direct contact links without Go or Appwrite.
+- [ ] Removed frontend `/api/projects` and `/api/contact-messages` return 404.
 - [ ] Admin `/` unauthenticated → redirects to `/login`; login + dashboard CRUD works,
       including an image upload round-trip to Appwrite Storage.
 
 ## Env ringkas
 
-- **frontend**: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_BACKEND_URL`
+- **frontend**: `NEXT_PUBLIC_SITE_URL`
 - **admin**: `API_URL` (`AUTH_COOKIE` opsional)
 - **backend**: `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY`,
   `APPWRITE_DATABASE_ID`, `APPWRITE_COLLECTION_PROJECTS`, `JWT_SECRET`, `ALLOWED_ORIGINS`
@@ -110,11 +99,9 @@ The frontend uses `NEXT_PUBLIC_SITE_URL` for canonical URLs, robots, the sitemap
 and social cards. The public domain redirects the apex to `www`. Set the final
 canonical domain in Production and the intended host in other environments.
 
-The sitemap includes public pages and project details from the Go API. When the
-project API is unavailable, the sitemap still lists editorial pages. Social
-previews use `frontend/public/og.png` and can use a stored project image when available.
+The sitemap includes public editorial pages only. Social previews use `frontend/public/og.png`.
 
-Use isolated Appwrite data in Vercel Preview when exercising contact or admin
+Use isolated Appwrite data in Vercel Preview when exercising backend contact or admin
 mutations. For the same integration flow entirely on a developer machine,
 build both Next.js apps and run `bash tests/run-smoke.sh` from the repo root.
 That runner uses a loopback Appwrite fixture with disposable data.
@@ -123,4 +110,4 @@ If the public project endpoint returns HTTP 503, inspect the Go deployment's
 Appwrite connection using its runtime logs and verify the configured endpoint,
 project ID, database ID, collection ID, and credential scope in Vercel and
 Appwrite. Verify recovery with a read of the public projects endpoint before
-checking rendering and images.
+checking the separate admin/backend stack; frontend rendering is independent.

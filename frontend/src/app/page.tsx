@@ -1,9 +1,7 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Action, TextLink } from "@/components/Editorial";
 import { ResearchPreview } from "@/components/ResearchFocus";
-import { ProjectShowcase, ProjectSkeleton } from "@/components/ProjectShowcase";
 import { Abstraction, Connection, Logic, Memory, Registers, Stack } from "@/components/bare/Computing";
 import { Chapter, Scene } from "@/components/bare/Exhibit";
 import { Render } from "@/components/exhibition/Render";
@@ -58,10 +56,9 @@ export default function Home() {
     </section>
     <AtlasParallel/>
     <section className="section frame" id="arsip">
-      <Chapter id="06" label="Arsip proyek" />
-      <div className="section-heading"><h2>Eksperimen <em>yang terbit.</em></h2><TextLink href="/projects">Lihat arsip proyek</TextLink></div>
+      <Chapter id="06" label="Fokus riset" />
+      <div className="section-heading"><h2>Eksperimen <em>dan riset.</em></h2><TextLink href="/projects">Lihat proyek riset</TextLink></div>
       <ResearchPreview />
-      <Suspense fallback={<ProjectSkeleton compact />}><ProjectShowcase preview /></Suspense>
     </section>
     <section className="section frame">
       <Chapter id="07" label="Perjalanan" />
