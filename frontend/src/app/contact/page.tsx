@@ -1,5 +1,4 @@
 import { ArrowUpRight } from "lucide-react";
-import { ContactForm } from "@/components/ContactForm";
 import { Chapter, Scene } from "@/components/bare/Exhibit";
 import { Connection } from "@/components/bare/Computing";
 import { channels, pageMetadata } from "@/lib/site";
@@ -12,7 +11,7 @@ export default function Contact() {
     <header className="contact-title entrance"><h1>Mari <em>terhubung.</em></h1><p className="lead">Saya senang berdiskusi tentang Linux, elektronika, atau hubungan keduanya. Jika menghubungi saya soal rangkaian atau program, sertakan konteks singkat dan pertanyaan yang sedang kamu telusuri.</p></header>
     <div className="contact-layout">
       <Scene art={<Connection />} label="Jalur sinyal" />
-      <div className="contact-panel"><h2>Tulis pesan</h2><p>Alamat emailmu saya gunakan untuk membalas pesan.</p><ContactForm /><noscript><p>Gunakan kanal lain di halaman ini untuk mengirim pesan.</p><style>{".contact-form { display: none; }"}</style></noscript></div>
+      <div className="contact-panel"><h2>Tulis pesan</h2><p>Hubungi saya langsung melalui email atau pilih kanal komunikasi di bawah.</p><a className="action action-solid" href={channels[0].href}>Buka email <ArrowUpRight size={17} aria-hidden /></a></div>
       <ul className="contact-channels">{channels.map(({ href, label, detail }) => <li key={href}><a href={href}><span><strong>{label}</strong><span>{detail}</span></span><ArrowUpRight size={19} aria-hidden /></a></li>)}</ul>
     </div>
   </section>;
